@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bieden op Surpriselaan 5</title>
+<style>
+  :root {
+    --oranje: #e8722a;
+    --donker: #1f2a37;
+    --licht: #f6f3ee;
+    --groen: #2f9e5b;
+    --rood: #c8433a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--licht);
+    color: var(--donker);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  main {
+    width: 100%;
+    max-width: 460px;
+    padding: 20px 18px 40px;
+  }
+  header { text-align: center; margin-bottom: 14px; }
+  .makelaar { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--oranje); font-weight: 700; }
+  h1 { margin: 4px 0 2px; font-size: 26px; }
+  .adres { color: #5b6573; font-size: 15px; }
+
+  .kaart {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.07);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .huis svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .kenmerken { display: flex; justify-content: space-between; margin-top: 12px; font-size: 14px; color: #5b6573; }
+  .kenmerken b { display: block; color: var(--donker); font-size: 16px; }
+  .vraagprijs { margin-top: 14px; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #eee; padding-top: 12px; }
+  .vraagprijs span:last-child { font-size: 22px; font-weight: 800; }
+
+  .bod-bedrag { text-align: center; font-size: 34px; font-weight: 800; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+  .verschil { text-align: center; font-size: 14px; color: #5b6573; margin-bottom: 12px; min-height: 18px; }
+  input[type=range] { width: 100%; accent-color: var(--oranje); height: 30px; }
+  .knoppen-rij { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 16px; }
+  .knoppen-rij button {
+    padding: 10px 0; border: 1px solid #ddd; background: #fafafa; border-radius: 10px;
+    font-size: 15px; font-weight: 600; color: var(--donker);
+  }
+  .hoofdknop {
+    width: 100%; padding: 15px; border: 0; border-radius: 12px;
+    background: var(--oranje); color: #fff; font-size: 18px; font-weight: 700;
+    cursor: pointer;
+  }
+  .hoofdknop:disabled { opacity: .5; }
+  .poging { text-align: center; font-size: 13px; color: #5b6573; margin-top: 10px; }
+
+  .reactie { display: none; }
+  .reactie.zichtbaar { display: block; animation: in .35s ease; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .bericht { display: flex; gap: 12px; align-items: flex-start; }
+  .avatar { font-size: 34px; line-height: 1; }
+  .ballon { background: var(--licht); border-radius: 4px 14px 14px 14px; padding: 12px 14px; font-size: 16px; line-height: 1.45; flex: 1; }
+  .ballon .naam { font-weight: 700; font-size: 13px; color: var(--oranje); margin-bottom: 4px; }
+  .typen { color: #8a93a0; font-style: italic; }
+
+  .eind { text-align: center; display: none; }
+  .eind.zichtbaar { display: block; animation: in .4s ease; }
+  .eind h2 { font-size: 28px; margin: 6px 0; }
+  .eind .groot { font-size: 60px; }
+  .eind p { font-size: 17px; line-height: 1.5; }
+  .persoonlijk { background: #fff7ef; border: 2px dashed var(--oranje); border-radius: 12px; padding: 14px; margin-top: 14px; white-space: pre-line; }
+  .klein-link { background: none; border: 0; color: #5b6573; text-decoration: underline; font-size: 14px; margin-top: 16px; cursor: pointer; }
+
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<main>
+  <header>
+    <div class="makelaar">🔑 Makelaardij De Gouden Sleutel</div>
+    <h1>Surpriselaan 5</h1>
+    <div class="adres">1234 SK Pepernotendorp</div>
+  </header>
+
+  <section class="kaart huis">
+    <svg viewBox="0 0 400 220" role="img" aria-label="Tekening van het huis">
+      <rect width="400" height="220" fill="#cfe8f7"/>
+      <circle cx="340" cy="45" r="22" fill="#ffd34d"/>
+      <rect y="175" width="400" height="45" fill="#7cbf6a"/>
+      <rect x="110" y="95" width="180" height="95" fill="#b5523b"/>
+      <polygon points="95,100 200,30 305,100" fill="#3d3d4e"/>
+      <rect x="240" y="45" width="20" height="35" fill="#7a3324"/>
+      <rect x="180" y="130" width="40" height="60" fill="#2c5b8a"/>
+      <circle cx="212" cy="162" r="3" fill="#ffd34d"/>
+      <rect x="128" y="115" width="36" height="32" fill="#fff8d6" stroke="#fff" stroke-width="4"/>
+      <rect x="236" y="115" width="36" height="32" fill="#fff8d6" stroke="#fff" stroke-width="4"/>
+      <rect x="40" y="135" width="34" height="50" fill="#fff" stroke="#c8433a" stroke-width="3"/>
+      <text x="57" y="157" font-size="10" text-anchor="middle" fill="#c8433a" font-weight="700">TE</text>
+      <text x="57" y="170" font-size="10" text-anchor="middle" fill="#c8433a" font-weight="700">KOOP</text>
+      <rect x="55" y="185" width="4" height="0" fill="#555"/>
+    </svg>
+    <div class="kenmerken">
+      <div><b>128 m²</b>woonopp.</div>
+      <div><b>5</b>kamers</div>
+      <div><b>A++</b>energielabel</div>
+      <div><b>1</b>schoorsteen</div>
+    </div>
+    <div class="vraagprijs"><span>Vraagprijs</span><span>€ 515.000 k.k.</span></div>
+  </section>
+
+  <section class="kaart" id="biedvak">
+    <div style="font-weight:700;">Jouw bod</div>
+    <div class="bod-bedrag" id="bedrag">€ 515.000</div>
+    <div class="verschil" id="verschil">precies de vraagprijs</div>
+    <input type="range" id="slider" min="400000" max="700000" step="1000" value="515000" aria-label="Bod">
+    <div class="knoppen-rij">
+      <button data-stap="-5000">−5k</button>
+      <button data-stap="-1000">−1k</button>
+      <button data-stap="1000">+1k</button>
+      <button data-stap="5000">+5k</button>
+    </div>
+    <button class="hoofdknop" id="bied">Bod uitbrengen</button>
+    <div class="poging" id="poging">Biedronde 1</div>
+  </section>
+
+  <section class="kaart reactie" id="reactie">
+    <div class="bericht">
+      <div class="avatar">🧑‍💼</div>
+      <div class="ballon">
+        <div class="naam">Makelaar Bart</div>
+        <div id="reactietekst"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kaart eind" id="eind">
+    <div class="groot" id="eindicoon">🏡</div>
+    <h2 id="eindtitel"></h2>
+    <p id="eindtekst"></p>
+    <div class="persoonlijk" id="persoonlijk"></div>
+    <button class="klein-link" id="opnieuw">Nog een keer spelen</button>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   PAS HIER JE EIGEN TEKST AAN
+   ========================================================= */
+const PERSOONLIJKE_BOODSCHAP =
+  "🎁 Gefeliciteerd!\n" +
+  "Sinterklaas heeft gehoord dat je een huis zoekt.\n" +
+  "Een echt huis kon er niet af, maar kijk eens goed in deze surprise…";
+
+const MAX_RONDES = 4;        // na deze ronde is het huis weg (als je te laag blijft)
+const MIN_PER_RONDE = {      // ondergrens die de verkoper per ronde accepteert
+  2: 540000,
+  3: 530000,
+  4: 515000
+};
+/* ========================================================= */
+
+const VRAAGPRIJS = 515000;
+const fmt = n => "€ " + n.toLocaleString("nl-NL");
+
+const slider = document.getElementById("slider");
+const bedragEl = document.getElementById("bedrag");
+const verschilEl = document.getElementById("verschil");
+const biedBtn = document.getElementById("bied");
+const pogingEl = document.getElementById("poging");
+const reactieVak = document.getElementById("reactie");
+const reactieTekst = document.getElementById("reactietekst");
+const biedvak = document.getElementById("biedvak");
+const eind = document.getElementById("eind");
+
+let ronde = 1;
+let vorigBod = null;
+
+function toonBod() {
+  const b = Number(slider.value);
+  bedragEl.textContent = fmt(b);
+  const d = b - VRAAGPRIJS;
+  if (d === 0) verschilEl.textContent = "precies de vraagprijs";
+  else {
+    const pct = (Math.abs(d) / VRAAGPRIJS * 100).toFixed(1).replace(".", ",");
+    verschilEl.textContent = fmt(Math.abs(d)) + (d > 0 ? " boven" : " onder") + " de vraagprijs (" + pct + "%)";
+  }
+}
+slider.addEventListener("input", toonBod);
+document.querySelectorAll("[data-stap]").forEach(btn =>
+  btn.addEventListener("click", () => {
+    const v = Math.min(700000, Math.max(400000, Number(slider.value) + Number(btn.dataset.stap)));
+    slider.value = v;
+    toonBod();
+  })
+);
+
+function kies(lijst) { return lijst[Math.floor(Math.random() * lijst.length)]; }
+
+function reactieRonde1(bod) {
+  if (bod < 450000) return kies([
+    "Haha, goeie grap! 😂 Even serieus: daar ga ik de verkoper niet eens mee bellen. Er moet echt nog een flinke stap bij.",
+    "Ik heb het doorgegeven… de verkoper heeft opgehangen. Probeer het nog eens, maar dan een stuk dichter bij de vraagprijs."
+  ]);
+  if (bod < VRAAGPRIJS) return kies([
+    "Netjes geprobeerd, maar onder de vraagprijs? In deze markt? De verkoper denkt er niet over na. 🙅",
+    "Ik snap dat je wilt onderhandelen, maar er staan al twaalf mensen in de rij voor een bezichtiging…"
+  ]);
+  if (bod < 560000) return kies([
+    "Dank voor je bod! Helaas: er is nog een bieder die net iets hoger zit. Wil je je bod verbeteren? 👀",
+    "Mooi bod! Maar de verkoper twijfelt nog: er ligt een tweede bod met een snellere oplevering. Doe je er nog wat bij?"
+  ]);
+  return kies([
+    "Wow, dat is een stevig bod! De verkoper wil er een nachtje over slapen… en vraagt of je het nog één keer wilt bevestigen of aanpassen. 🤔",
+    "Dat is ruim! Maar de verkoper wordt nu achterdochtig: 'als ze zóveel bieden, is het huis misschien méér waard…' Wil je je bod nog bijstellen?"
+  ]);
+}
+
+function verwerkBod() {
+  const bod = Number(slider.value);
+
+  if (vorigBod !== null && bod < vorigBod) {
+    toonReactie("Eh… je kunt niet lager bieden dan je vorige bod van " + fmt(vorigBod) + ". Zo werkt dat niet! 😅", false);
+    return;
+  }
+
+  biedBtn.disabled = true;
+  reactieVak.classList.add("zichtbaar");
+  reactieTekst.innerHTML = '<span class="typen">Bart belt met de verkoper…</span>';
+
+  setTimeout(() => {
+    biedBtn.disabled = false;
+
+    if (ronde === 1) {
+      vorigBod = bod;
+      ronde++;
+      toonReactie(reactieRonde1(bod), true);
+      return;
+    }
+
+    const grens = MIN_PER_RONDE[ronde] ?? VRAAGPRIJS;
+    if (bod >= grens) {
+      gewonnen(bod);
+      return;
+    }
+
+    vorigBod = bod;
+    if (ronde >= MAX_RONDES) {
+      verloren();
+      return;
+    }
+
+    ronde++;
+    const tekort = grens - bod;
+    let tekst;
+    if (tekort <= 10000) tekst = "Je komt héél dichtbij! De verkoper zegt: 'nog een klein stapje en we hebben een deal.' 🤏";
+    else if (tekort <= 30000) tekst = "Beter, maar nog niet genoeg. De andere bieder zit nog steeds boven jou.";
+    else tekst = "Hmm, dat schiet niet op. De verkoper wordt ongeduldig… je moet echt een stuk hoger.";
+    if (ronde === MAX_RONDES) tekst += " <b>Let op: dit wordt je laatste kans!</b>";
+    toonReactie(tekst, true);
+  }, 1400);
+}
+
+function toonReactie(tekst, nieuweRonde) {
+  reactieVak.classList.remove("zichtbaar");
+  void reactieVak.offsetWidth;
+  reactieVak.classList.add("zichtbaar");
+  reactieTekst.innerHTML = tekst;
+  if (nieuweRonde) {
+    pogingEl.textContent = "Biedronde " + ronde + " · vorig bod " + fmt(vorigBod);
+    biedBtn.textContent = "Bod aanpassen";
+  }
+  reactieVak.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function gewonnen(bod) {
+  biedvak.style.display = "none";
+  reactieVak.classList.remove("zichtbaar");
+  document.getElementById("eindicoon").textContent = "🏡🔑";
+  document.getElementById("eindtitel").textContent = "VERKOCHT!";
+  let tekst = "Je bod van <b>" + fmt(bod) + "</b> is geaccepteerd. Het huis is van jou!";
+  if (bod - VRAAGPRIJS > 60000) tekst += "<br><small>(Al heb je de verkoper wel héél blij gemaakt… 😉)</small>";
+  document.getElementById("eindtekst").innerHTML = tekst;
+  const p = document.getElementById("persoonlijk");
+  p.textContent = PERSOONLIJKE_BOODSCHAP;
+  p.style.display = PERSOONLIJKE_BOODSCHAP ? "block" : "none";
+  eind.classList.add("zichtbaar");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  confetti();
+}
+
+function verloren() {
+  biedvak.style.display = "none";
+  reactieVak.classList.remove("zichtbaar");
+  document.getElementById("eindicoon").textContent = "😢";
+  document.getElementById("eindtitel").textContent = "Helaas…";
+  document.getElementById("eindtekst").innerHTML = "Het huis is verkocht aan de andere bieder. Volgende keer iets dieper in de buidel tasten!";
+  document.getElementById("persoonlijk").style.display = "none";
+  eind.classList.add("zichtbaar");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function reset() {
+  ronde = 1; vorigBod = null;
+  slider.value = VRAAGPRIJS; toonBod();
+  biedBtn.textContent = "Bod uitbrengen";
+  pogingEl.textContent = "Biedronde 1";
+  biedvak.style.display = "";
+  reactieVak.classList.remove("zichtbaar");
+  eind.classList.remove("zichtbaar");
+}
+
+biedBtn.addEventListener("click", verwerkBod);
+document.getElementById("opnieuw").addEventListener("click", reset);
+toonBod();
+
+/* Eenvoudige confetti */
+function confetti() {
+  const c = document.getElementById("confetti");
+  const ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const kleuren = ["#e8722a", "#2f9e5b", "#ffd34d", "#c8433a", "#2c5b8a"];
+  const stukjes = Array.from({ length: 160 }, () => ({
+    x: Math.random() * c.width, y: -20 - Math.random() * c.height,
+    w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+    vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2,
+    r: Math.random() * Math.PI, vr: -0.2 + Math.random() * 0.4,
+    k: kleuren[Math.floor(Math.random() * kleuren.length)]
+  }));
+  const start = performance.now();
+  (function teken(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    stukjes.forEach(s => {
+      s.x += s.vx; s.y += s.vy; s.r += s.vr;
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.r);
+      ctx.fillStyle = s.k; ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
+      ctx.restore();
+    });
+    if (t - start < 5000) requestAnimationFrame(teken);
+    else ctx.clearRect(0, 0, c.width, c.height);
+  })(start);
+}
+</script>
+</body>
+</html>
