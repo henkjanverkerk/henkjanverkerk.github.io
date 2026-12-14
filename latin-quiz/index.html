@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latijnse woordjes</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#c9eef5, #0f2b3a);
+    --card: light-dark(#ffffff, #173c4f);
+    --ink: light-dark(#12303d, #eefafd);
+    --line: light-dark(#b5d9e1, #3a6579);
+    --sun: #ffc93c;
+    --on-sun: #12303d;
+    --good: light-dark(#14743a, #7fe3a1);
+    --good-bg: light-dark(#c8f2d3, #1d5a3a);
+    --bad: light-dark(#b8243a, #ffa3a8);
+    --bad-bg: light-dark(#ffe0dc, #5c2734);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { font: 18px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--page); max-width: 38rem; min-height: 100vh; margin: 0 auto; padding: 0 1rem 2rem; overflow-x: hidden; }
+  html { background: var(--page); }
+  header { position: sticky; top: 0; z-index: 1; background: var(--page); padding: 1rem 0; }
+  #meter { display: flex; align-items: center; gap: .8rem; }
+  #track { flex: 1; height: 1.1rem; border-radius: 1rem; background: var(--card); overflow: hidden; }
+  #bar { height: 100%; width: 0; border-radius: 1rem; background: linear-gradient(90deg, var(--sun), #35c46a); background-size: 28rem 100%; transition: width .5s ease-out; }
+  nav { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; }
+  nav a { color: inherit; text-decoration: none; padding: .3rem .9rem; border-radius: 2rem; }
+  nav a:hover { text-decoration: underline; }
+  nav a[aria-current] { background: var(--card); font-weight: 600; }
+  main { background: var(--card); border-radius: 18px; padding: 1.5rem; }
+  #progress { font-weight: 600; white-space: nowrap; }
+  #word { font: 3rem/1.2 Georgia, serif; margin: .5rem 0 1.5rem; overflow-wrap: anywhere; }
+  form { display: flex; gap: .5rem; }
+  input, button { font: inherit; color: inherit; padding: .6rem .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--card); }
+  input { flex: 1; min-width: 0; }
+  button { cursor: pointer; }
+  #button { background: var(--sun); border-color: var(--sun); color: var(--on-sun); font-weight: 600; }
+  #button:hover { filter: brightness(1.07); }
+  #reset { margin-left: auto; padding: .2rem .8rem; }
+  :focus-visible { outline: 3px solid light-dark(#0b7c96, #6fd6ee); outline-offset: 2px; }
+  #feedback { min-height: 3.2rem; margin: 1rem 0; padding: .7rem 1rem; border-radius: 12px; font-weight: 600; }
+  .good { color: var(--good); background: var(--good-bg); }
+  .bad { color: var(--bad); background: var(--bad-bg); }
+  h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: .15rem 0; }
+  .errors { display: inline-block; padding: 0 .6rem; border-radius: 1rem; font-size: .85rem; font-weight: 600; white-space: nowrap; color: var(--bad); background: var(--bad-bg); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+  tr.done td { background: var(--good-bg); }
+  #stats { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin-top: .6rem; font-weight: 600; }
+  #feedback { white-space: pre-line; }
+  #result { margin-top: 1rem; }
+  #stars { font-size: 3rem; line-height: 1.2; letter-spacing: .3rem; color: light-dark(#e09a00, #ffc93c); }
+  #stars .off { color: var(--line); }
+  #score { font-size: 1.4rem; font-weight: 700; }
+  #rank-name { font: 2.4rem/1.2 Georgia, serif; }
+  #rank-track { height: .9rem; margin: .6rem 0; border-radius: 1rem; background: var(--page); overflow: hidden; }
+  #rank-bar { height: 100%; border-radius: 1rem; background: var(--sun); }
+  #medals li { display: flex; align-items: center; gap: .9rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  #medals .icon { font-size: 1.8rem; line-height: 1; }
+  #medals .locked .icon { filter: grayscale(1); opacity: .45; }
+  #medals strong, #medals small { display: block; }
+  .confetti { position: fixed; z-index: 2; width: 10px; height: 14px; border-radius: 3px; pointer-events: none; }
+  @media (max-width: 480px) { main { padding: 1rem; } nav { gap: .1rem; font-size: .9rem; } nav a { padding: .3rem .6rem; } th, td { padding: .45rem .3rem; } }
+  @media (prefers-reduced-motion: reduce) { #bar { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+<div id="meter">
+<div id="track" role="progressbar" aria-label="Woorden goed beantwoord" aria-valuemin="0"><div id="bar"></div></div>
+<div id="progress"></div>
+</div>
+<nav>
+  <a href="#oefenen" id="nav-quiz">Oefenen</a>
+  <a href="#lijst" id="nav-list">Woordenlijst</a>
+  <a href="#prijzen" id="nav-prizes">Prijzen</a>
+  <button id="reset" type="button">Reset</button>
+</nav>
+<div id="stats"><span id="stat-rank"></span><span id="stat-score"></span><span id="stat-streak"></span></div>
+</header>
+<main id="quiz">
+  <div id="word" lang="la"></div>
+  <form id="form">
+    <input id="answer" aria-label="Nederlandse vertaling" placeholder="Nederlandse vertaling" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button id="button">Controleer</button>
+  </form>
+  <div id="feedback" role="status"></div>
+  <section id="result" hidden>
+    <div id="stars" role="img"></div>
+    <div id="score"></div>
+    <div id="result-text"></div>
+    <h2>Zwakste woorden</h2>
+    <ul id="weakest"></ul>
+  </section>
+  <h2>Goed beantwoord</h2>
+  <ul id="checked"></ul>
+</main>
+<main id="list" hidden>
+  <table>
+    <thead><tr><th>Latijn</th><th>Nederlands</th><th>Fout</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<main id="prizes" hidden>
+  <div id="rank-name"></div>
+  <div id="rank-track"><div id="rank-bar"></div></div>
+  <div id="rank-text"></div>
+  <div id="record"></div>
+  <h2>Medailles</h2>
+  <ul id="medals"></ul>
+</main>
+
+<script>
+// De woordenlijst: ["latijn", "nederlands"].
+// Meerdere goede antwoorden? Scheid ze met een /, bijvoorbeeld "burcht / vesting".
+const WORDS = [
+  ["Roma", "Rome"],
+  ["periculum", "gevaar"],
+  ["arx, arces", "burcht"],
+  ["Romanus", "Romein"],
+  ["turba", "menigte"],
+  ["puella", "meisje"],
+  ["miles, milites", "soldaat"],
+  ["si", "als / indien"],
+  ["temptare", "proberen"],
+  ["semper", "altijd"],
+  ["retinēre", "tegenhouden"],
+  ["nox, noctes", "nacht"],
+  ["dormire", "slapen"],
+  ["pars, partes", "deel"],
+  ["custos, custodes", "bewaker"],
+  ["silentium", "stilte"],
+  ["ecce", "kijk"],
+  ["arma (mv)", "wapens"],
+  ["statim", "meteen"],
+  ["cadere", "vallen"],
+  ["post (+ acc)", "achter / na"],
+  ["auxilium", "hulp"],
+  ["servare", "redden"],
+];
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "latijn-goed";
+const ERRORS_KEY = "latijn-fouten";
+const GAME_KEY = "latijn-spel";
+let done = load(); // goed beantwoorde Latijnse woorden, in volgorde van beantwoorden
+let errors = loadErrors(); // aantal foute pogingen per Latijns woord
+
+// Spelregels
+const RANKS = [["Tiro", 0], ["Miles", 200], ["Centurio", 600], ["Tribunus", 1200], ["Legatus", 2000], ["Consul", 3000], ["Imperator", 4500]];
+const MEDALS = [
+  { id: "vijf", icon: "🔥", name: "Op dreef", text: "5 woorden op rij goed", earned: () => game.round.streak >= 5 },
+  { id: "vijftien", icon: "⚡", name: "Onstuitbaar", text: "15 woorden op rij goed", earned: () => game.round.streak >= 15 },
+  { id: "volhouder", icon: "💪", name: "Volhouder", text: "Een woord goed dat je al 3 keer fout had", earned: latin => errors[latin] >= 3 },
+  { id: "foutloos", icon: "🏆", name: "Foutloos", text: "Een hele ronde zonder fouten", earned: () => state === "done" && !game.round.missed.length },
+  { id: "veteraan", icon: "🏛️", name: "Veteraan", text: "5 rondes afgemaakt", earned: () => game.rounds >= 5 },
+];
+const freshRound = () => ({ score: 0, streak: 0, missed: [], record: false });
+// xp, record, rondes en medailles blijven bewaard, ook na een reset.
+let game = loadGame();
+
+let queue, state; // state: "asking" | "wrong" | "done"
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    return saved.filter(latin => WORDS.some(word => word[0] === latin));
+  } catch { return []; }
+}
+
+function loadErrors() {
+  try { return JSON.parse(localStorage.getItem(ERRORS_KEY)) || {}; } catch { return {}; }
+}
+
+function loadGame() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(GAME_KEY)); } catch {}
+  // Was er al een ronde bezig van voor het spel? Dan tellen eerdere fouten mee.
+  return saved || { xp: 0, best: 0, rounds: 0, medals: [], round: { ...freshRound(), missed: Object.keys(errors) } };
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(done));
+    localStorage.setItem(ERRORS_KEY, JSON.stringify(errors));
+    localStorage.setItem(GAME_KEY, JSON.stringify(game));
+  } catch {}
+}
+
+// Hoofdletters, accenten, extra spaties en een lidwoord vooraan tellen niet mee.
+const normalize = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+  .trim().replace(/\s+/g, " ").replace(/^(de|het|een) /, "");
+
+// Bij meerdere vertalingen is één genoeg; "als, indien" mag ook.
+const isCorrect = (given, expected) => {
+  const options = expected.split("/").map(normalize);
+  return given.split(/[,/]/).every(part => options.includes(normalize(part)));
+};
+
+function feedback(text, kind) {
+  $("feedback").textContent = text;
+  $("feedback").className = kind || "";
+}
+
+function ask() {
+  $("progress").textContent = `${done.length} van ${WORDS.length} goed`;
+  $("bar").style.width = `${100 * done.length / WORDS.length}%`;
+  $("track").setAttribute("aria-valuemax", WORDS.length);
+  $("track").setAttribute("aria-valuenow", done.length);
+  renderDone();
+  $("answer").value = "";
+  if (queue.length) {
+    state = "asking";
+    $("word").textContent = queue[0][0];
+    $("button").textContent = "Controleer";
+  } else {
+    state = "done";
+    $("word").textContent = "Klaar!";
+    $("button").textContent = "Opnieuw";
+  }
+  $("answer").hidden = state === "done";
+  renderGame();
+  $("answer").readOnly = false;
+  (state === "done" ? $("button") : $("answer")).focus();
+}
+
+const rankIndex = () => RANKS.findLastIndex(([, xp]) => game.xp >= xp);
+
+// Verwerkt een goed antwoord en geeft de meldingen terug.
+function reward(latin) {
+  const { round } = game, before = rankIndex(), messages = [];
+  round.streak++;
+  // 10 punten in één keer goed, anders 5; plus een reeksbonus tot 10.
+  const points = (round.missed.includes(latin) ? 5 : 10) + Math.min(round.streak - 1, 5) * 2;
+  round.score += points;
+  game.xp += points;
+  if (state === "done") {
+    game.rounds++;
+    round.record = round.score > game.best;
+    game.best = Math.max(game.best, round.score);
+  }
+  if (rankIndex() > before) messages.push(`Nieuwe rang: ${RANKS[rankIndex()][0]}!`);
+  for (const medal of MEDALS) {
+    if (!game.medals.includes(medal.id) && medal.earned(latin)) {
+      game.medals.push(medal.id);
+      messages.push(`${medal.icon} Medaille verdiend: ${medal.name}`);
+    }
+  }
+  return { points, messages };
+}
+
+function renderGame() {
+  const { round } = game, index = rankIndex(), [rank, from] = RANKS[index], next = RANKS[index + 1];
+  $("stat-rank").textContent = `🏛️ ${rank}`;
+  $("stat-score").textContent = `⭐ ${round.score} punten`;
+  $("stat-streak").textContent = `🔥 ${round.streak} op rij`;
+
+  $("rank-name").textContent = rank;
+  $("rank-bar").style.width = next ? `${100 * (game.xp - from) / (next[1] - from)}%` : "100%";
+  $("rank-text").textContent = next
+    ? `${game.xp} punten in totaal, nog ${next[1] - game.xp} tot ${next[0]}`
+    : `${game.xp} punten in totaal, de hoogste rang!`;
+  $("record").textContent = `Beste ronde: ${game.best} punten. Rondes afgemaakt: ${game.rounds}.`;
+  $("medals").replaceChildren(...MEDALS.map(medal => {
+    const item = document.createElement("li"), earned = game.medals.includes(medal.id);
+    if (!earned) item.className = "locked";
+    item.innerHTML = `<span class="icon">${medal.icon}</span><span><strong>${medal.name}${earned ? " ✓" : ""}</strong><small>${medal.text}</small></span>`;
+    return item;
+  }));
+
+  $("result").hidden = state !== "done";
+  if (state !== "done") return;
+  const firstTry = WORDS.length - round.missed.length, share = firstTry / WORDS.length;
+  const stars = share >= .9 ? 3 : share >= .7 ? 2 : 1;
+  $("stars").innerHTML = "★".repeat(stars) + `<span class="off">${"★".repeat(3 - stars)}</span>`;
+  $("stars").setAttribute("aria-label", `${stars} van 3 sterren`);
+  $("score").textContent = `${round.score} punten${round.record ? ", nieuw record!" : ""}`;
+  $("result-text").textContent = `${firstTry} van ${WORDS.length} woorden in één keer goed.`;
+  const weakest = WORDS.filter(([latin]) => errors[latin]).sort((a, b) => errors[b[0]] - errors[a[0]]).slice(0, 5);
+  $("weakest").replaceChildren(...weakest.map(([latin, dutch]) => {
+    const item = document.createElement("li");
+    item.append(`${latin} – ${dutch} `, errorBadge(latin));
+    return item;
+  }));
+  if (!weakest.length) $("weakest").textContent = "Geen enkele, je had niets fout!";
+}
+
+function errorBadge(latin) {
+  const badge = document.createElement("span");
+  badge.className = "errors";
+  badge.textContent = `${errors[latin]}× fout`;
+  return badge;
+}
+
+function confetti(pieces) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = $("word").getBoundingClientRect();
+  const colors = ["#ffc93c", "#35c46a", "#ff6b6b", "#2bb3d1", "#ff9f45"];
+  for (let i = 0; i < pieces; i++) {
+    const piece = document.createElement("i");
+    piece.className = "confetti";
+    piece.style.background = colors[i % colors.length];
+    piece.style.left = `${box.left + box.width / 2}px`;
+    piece.style.top = `${box.top + box.height / 2}px`;
+    document.body.append(piece);
+    const x = (Math.random() - .5) * 420, up = -60 - Math.random() * 110, spin = Math.random() * 720 - 360;
+    piece.animate([
+      { transform: "none", opacity: 1, easing: "ease-out" },
+      { transform: `translate(${x * .7}px, ${up}px) rotate(${spin / 2}deg)`, opacity: 1, offset: .4, easing: "ease-in" },
+      { transform: `translate(${x}px, 160px) rotate(${spin}deg)`, opacity: 0 },
+    ], 900 + Math.random() * 400).onfinish = () => piece.remove();
+  }
+}
+
+function renderDone() {
+  $("checked").replaceChildren(...[...done].reverse().map(latin => {
+    const item = document.createElement("li");
+    item.textContent = `✓ ${latin} – ${WORDS.find(word => word[0] === latin)[1]} `;
+    if (errors[latin]) item.append(errorBadge(latin));
+    return item;
+  }));
+  $("rows").replaceChildren(...WORDS.map(([latin, dutch]) => {
+    const row = document.createElement("tr");
+    const isDone = done.includes(latin);
+    if (isDone) row.className = "done";
+    row.insertCell().textContent = (isDone ? "✓\u00a0" : "") + latin;
+    row.insertCell().textContent = dutch;
+    const count = row.insertCell();
+    if (errors[latin]) count.append(errorBadge(latin));
+    return row;
+  }));
+}
+
+// Fisher-Yates: elke volgorde is even waarschijnlijk.
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+function start() {
+  queue = shuffle(WORDS.filter(word => !done.includes(word[0])));
+  feedback("");
+  ask();
+}
+
+// Nieuwe ronde: de foutentelling loopt door.
+function newRound() {
+  done = [];
+  game.round = freshRound();
+  save();
+  start();
+}
+
+// Ronde en foutentelling wissen; rang, record en medailles blijven.
+function reset() {
+  errors = {};
+  newRound();
+}
+
+const PAGES = { "#oefenen": ["quiz", "nav-quiz"], "#lijst": ["list", "nav-list"], "#prijzen": ["prizes", "nav-prizes"] };
+
+function showPage() {
+  const current = PAGES[location.hash] ? location.hash : "#oefenen";
+  for (const [hash, [page, link]] of Object.entries(PAGES)) {
+    $(page).hidden = hash !== current;
+    if (hash === current) $(link).setAttribute("aria-current", "page");
+    else $(link).removeAttribute("aria-current");
+  }
+  if (current === "#oefenen") (state === "asking" ? $("answer") : $("button")).focus();
+}
+
+$("form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (state === "done") return newRound();
+  if (state === "wrong") {
+    queue.push(queue.shift()); // fout woord komt achteraan terug
+    feedback("");
+    return ask();
+  }
+  const [latin, dutch] = queue[0];
+  if (isCorrect($("answer").value, dutch)) {
+    queue.shift();
+    done.push(latin);
+    if (!queue.length) state = "done";
+    const { points, messages } = reward(latin);
+    save();
+    feedback([`Goed! ${latin} = ${dutch} (+${points})`, ...messages].join("\n"), "good");
+    ask();
+    confetti(state === "done" || messages.length ? 90 : 24);
+  } else {
+    state = "wrong";
+    errors[latin] = (errors[latin] || 0) + 1;
+    game.round.streak = 0;
+    if (!game.round.missed.includes(latin)) game.round.missed.push(latin);
+    save();
+    renderDone();
+    renderGame();
+    $("answer").readOnly = true;
+    $("button").textContent = "Volgende";
+    feedback(`Fout. Het juiste antwoord is: ${dutch}`, "bad");
+    $("button").focus();
+  }
+});
+
+// Enter ingedrukt houden mag niet meteen doorklikken.
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.repeat) e.preventDefault(); });
+
+$("reset").addEventListener("click", reset);
+window.addEventListener("hashchange", showPage);
+
+start();
+showPage();
+</script>
+</body>
+</html>
