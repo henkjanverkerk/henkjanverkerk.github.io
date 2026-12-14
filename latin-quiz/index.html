@@ -26,6 +26,11 @@
   #meter { display: flex; align-items: center; gap: .8rem; }
   #track { flex: 1; height: 1.1rem; border-radius: 1rem; background: var(--card); overflow: hidden; }
   #bar { height: 100%; width: 0; border-radius: 1rem; background: linear-gradient(90deg, var(--sun), #35c46a); background-size: 28rem 100%; transition: width .5s ease-out; }
+  #chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: .9rem; }
+  #chapters button { padding: .35rem .3rem; line-height: 1.25; font-weight: 600; }
+  #chapters small { display: block; font-weight: 400; }
+  #chapters button[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: var(--on-sun); }
+  #chapters button:disabled { opacity: .55; cursor: default; }
   nav { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; }
   nav a { color: inherit; text-decoration: none; padding: .3rem .9rem; border-radius: 2rem; }
   nav a:hover { text-decoration: underline; }
@@ -65,12 +70,13 @@
   #medals .locked .icon { filter: grayscale(1); opacity: .45; }
   #medals strong, #medals small { display: block; }
   .confetti { position: fixed; z-index: 2; width: 10px; height: 14px; border-radius: 3px; pointer-events: none; }
-  @media (max-width: 480px) { main { padding: 1rem; } nav { gap: .1rem; font-size: .9rem; } nav a { padding: .3rem .6rem; } th, td { padding: .45rem .3rem; } }
+  @media (max-width: 480px) { #chapters { gap: .3rem; } #chapters button { font-size: .85rem; } main { padding: 1rem; } nav { gap: .1rem; font-size: .9rem; } nav a { padding: .3rem .6rem; } th, td { padding: .45rem .3rem; } }
   @media (prefers-reduced-motion: reduce) { #bar { transition: none; } }
 </style>
 </head>
 <body>
 <header>
+<div id="chapters" role="group" aria-label="Kies een hoofdstuk"></div>
 <div id="meter">
 <div id="track" role="progressbar" aria-label="Woorden goed beantwoord" aria-valuemin="0"><div id="bar"></div></div>
 <div id="progress"></div>
@@ -116,40 +122,135 @@
 </main>
 
 <script>
-// De woordenlijst: ["latijn", "nederlands"].
+// De woorden per hoofdstuk: ["latijn", "nederlands"].
 // Meerdere goede antwoorden? Scheid ze met een /, bijvoorbeeld "burcht / vesting".
-const WORDS = [
-  ["Roma", "Rome"],
-  ["periculum", "gevaar"],
-  ["arx, arces", "burcht"],
-  ["Romanus", "Romein"],
-  ["turba", "menigte"],
-  ["puella", "meisje"],
-  ["miles, milites", "soldaat"],
-  ["si", "als / indien"],
-  ["temptare", "proberen"],
-  ["semper", "altijd"],
-  ["retinēre", "tegenhouden"],
-  ["nox, noctes", "nacht"],
-  ["dormire", "slapen"],
-  ["pars, partes", "deel"],
-  ["custos, custodes", "bewaker"],
-  ["silentium", "stilte"],
-  ["ecce", "kijk"],
-  ["arma (mv)", "wapens"],
-  ["statim", "meteen"],
-  ["cadere", "vallen"],
-  ["post (+ acc)", "achter / na"],
-  ["auxilium", "hulp"],
-  ["servare", "redden"],
-];
+// Een hoofdstuk zonder woorden is nog niet te kiezen.
+const CHAPTERS = {
+  1: [
+    ["flumen, flumina", "rivier"],
+    ["rex, reges", "koning"],
+    ["servus", "slaaf"],
+    ["vocare", "roepen / noemen"],
+    ["venire", "komen"],
+    ["audire", "horen"],
+    ["vidēre", "zien"],
+    ["puer, pueri", "jongen"],
+    ["iacēre", "liggen"],
+    ["clamare", "schreeuwen"],
+    ["et", "en / ook"],
+    ["lacrimare", "huilen"],
+    ["necare", "doden"],
+    ["iubēre", "bevelen"],
+    ["timēre", "vrezen / bang zijn voor"],
+    ["ideo", "daarom"],
+    ["mandatum", "opdracht"],
+    ["non", "niet"],
+    ["recusare", "weigeren"],
+    ["tamen", "toch"],
+    ["tollere", "optillen"],
+    ["ad (+ acc)", "naar / tot / bij"],
+    ["portare", "dragen"],
+    ["in (+ acc)", "in / naar"],
+    ["ponere", "plaatsen"],
+    ["locus", "plaats"],
+    ["ubi", "waar"],
+    ["aqua", "water"],
+    ["inter (+ acc)", "tussen / tijdens"],
+    ["arbor, arbores", "boom"],
+    ["ibi", "daar"],
+  ],
+  2: [
+    ["esse", "zijn"],
+    ["custodire", "bewaken"],
+    ["subito", "plotseling"],
+    ["accedere", "gaan naar / naderen"],
+    ["haud", "helemaal niet"],
+    ["praebēre", "aanbieden / bieden"],
+    ["sic", "zo"],
+    ["bibere", "drinken"],
+    ["cogitare", "nadenken / denken"],
+    ["deus", "god"],
+    ["protegere", "beschermen"],
+    ["nam", "want"],
+    ["uxor, uxores", "echtgenote"],
+    ["tradere", "overhandigen"],
+    ["dicere", "zeggen"],
+    ["favēre (+ dat)", "steun geven aan"],
+    ["filius", "zoon"],
+    ["femina", "vrouw"],
+    ["ridēre", "lachen"],
+    ["nomen, nomina", "naam"],
+    ["dare", "geven"],
+    ["mater, matres", "moeder"],
+    ["sicut", "zoals"],
+    ["pater, patres", "vader"],
+  ],
+  3: [
+    ["amicus", "vriend"],
+    ["de (+ abl)", "van / vanaf / over"],
+    ["mons, montes", "berg / heuvel"],
+    ["cum (+ abl)", "met"],
+    ["frater, fratres", "broer"],
+    ["populus", "volk"],
+    ["tacēre", "zwijgen"],
+    ["quoque", "ook"],
+    ["tandem", "eindelijk"],
+    ["dividere", "verdelen"],
+    ["urbs, urbes", "stad"],
+    ["aedificare", "bouwen"],
+    ["primum (bijw)", "eerst"],
+    ["in (+ abl)", "in / op"],
+    ["vir, viri", "man"],
+    ["saxum", "rots / rotsblok"],
+    ["murus", "muur"],
+    ["facere, facio", "doen / maken"],
+    ["dum", "terwijl / zolang als"],
+    ["placēre (+ dat)", "bevallen"],
+    ["cur", "waarom"],
+    ["licet (+ dat)", "het is toegestaan / het is toegestaan aan"],
+    ["iam", "al / reeds"],
+    ["stare", "staan"],
+    ["hostis, hostes", "vijand"],
+    ["intrare", "binnenkomen"],
+    ["civis, cives", "burger"],
+    ["sed", "maar"],
+    ["gladius", "zwaard"],
+  ],
+  4: [
+    ["Roma", "Rome"],
+    ["periculum", "gevaar"],
+    ["arx, arces", "burcht"],
+    ["Romanus", "Romein"],
+    ["turba", "menigte"],
+    ["puella", "meisje"],
+    ["miles, milites", "soldaat"],
+    ["si", "als / indien"],
+    ["temptare", "proberen"],
+    ["semper", "altijd"],
+    ["retinēre", "tegenhouden"],
+    ["nox, noctes", "nacht"],
+    ["dormire", "slapen"],
+    ["pars, partes", "deel"],
+    ["custos, custodes", "bewaker"],
+    ["silentium", "stilte"],
+    ["ecce", "kijk"],
+    ["arma (mv)", "wapens"],
+    ["statim", "meteen"],
+    ["cadere", "vallen"],
+    ["post (+ acc)", "achter / na"],
+    ["auxilium", "hulp"],
+    ["servare", "redden"],
+  ],
+};
 
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = "latijn-goed";
-const ERRORS_KEY = "latijn-fouten";
-const GAME_KEY = "latijn-spel";
-let done = load(); // goed beantwoorde Latijnse woorden, in volgorde van beantwoorden
-let errors = loadErrors(); // aantal foute pogingen per Latijns woord
+const CHAPTER_KEY = "latijn-hoofdstuk"; // laatst gekozen hoofdstuk
+const TOTAL_KEY = "latijn-totaal"; // punten, rondes en medailles van alle hoofdstukken samen
+const progressKey = number => `latijn-h${number}`; // voortgang van één hoofdstuk
+
+let chapter, WORDS; // het gekozen hoofdstuk en zijn woorden
+let done; // goed beantwoorde Latijnse woorden, in volgorde van beantwoorden
+let errors; // aantal foute pogingen per Latijns woord
 
 // Spelregels
 const RANKS = [["Tiro", 0], ["Miles", 200], ["Centurio", 600], ["Tribunus", 1200], ["Legatus", 2000], ["Consul", 3000], ["Imperator", 4500]];
@@ -161,35 +262,61 @@ const MEDALS = [
   { id: "veteraan", icon: "🏛️", name: "Veteraan", text: "5 rondes afgemaakt", earned: () => game.rounds >= 5 },
 ];
 const freshRound = () => ({ score: 0, streak: 0, missed: [], record: false });
-// xp, record, rondes en medailles blijven bewaard, ook na een reset.
-let game = loadGame();
+// xp, rondes en medailles gelden voor alle hoofdstukken; round en best horen bij het gekozen hoofdstuk.
+let game;
 
 let queue, state; // state: "asking" | "wrong" | "done"
 
-function load() {
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+
+// Voortgang van voor de hoofdstukken hoort bij hoofdstuk 4.
+function convertOldProgress() {
+  const words = read("latijn-goed"), old = read("latijn-spel");
+  if (!words || read(progressKey(4))) return;
+  const mistakes = read("latijn-fouten") || {};
+  const round = old?.round || { ...freshRound(), missed: Object.keys(mistakes) };
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    return saved.filter(latin => WORDS.some(word => word[0] === latin));
-  } catch { return []; }
+    localStorage.setItem(progressKey(4), JSON.stringify({ done: words, errors: mistakes, round, best: old?.best || 0 }));
+    if (old && !read(TOTAL_KEY)) localStorage.setItem(TOTAL_KEY, JSON.stringify({ xp: old.xp, rounds: old.rounds, medals: old.medals }));
+  } catch {}
 }
 
-function loadErrors() {
-  try { return JSON.parse(localStorage.getItem(ERRORS_KEY)) || {}; } catch { return {}; }
-}
+// Goede woorden van een hoofdstuk, zonder woorden die niet meer in de lijst staan.
+const doneIn = number => (read(progressKey(number))?.done || []).filter(latin => CHAPTERS[number].some(word => word[0] === latin));
 
-function loadGame() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(GAME_KEY)); } catch {}
-  // Was er al een ronde bezig van voor het spel? Dan tellen eerdere fouten mee.
-  return saved || { xp: 0, best: 0, rounds: 0, medals: [], round: { ...freshRound(), missed: Object.keys(errors) } };
+function openChapter(number) {
+  chapter = number;
+  WORDS = CHAPTERS[number];
+  const saved = read(progressKey(number)) || {}, total = read(TOTAL_KEY) || {};
+  done = doneIn(number);
+  errors = saved.errors || {};
+  game = { xp: 0, rounds: 0, medals: [], ...total, best: saved.best || 0, round: saved.round || freshRound() };
+  try { localStorage.setItem(CHAPTER_KEY, JSON.stringify(number)); } catch {}
+  start();
 }
 
 function save() {
+  const { xp, rounds, medals, round, best } = game;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(done));
-    localStorage.setItem(ERRORS_KEY, JSON.stringify(errors));
-    localStorage.setItem(GAME_KEY, JSON.stringify(game));
+    localStorage.setItem(progressKey(chapter), JSON.stringify({ done, errors, round, best }));
+    localStorage.setItem(TOTAL_KEY, JSON.stringify({ xp, rounds, medals }));
   } catch {}
+}
+
+function renderChapters() {
+  $("chapters").replaceChildren(...Object.keys(CHAPTERS).map(Number).map(number => {
+    const button = document.createElement("button"), small = document.createElement("small");
+    const total = CHAPTERS[number].length, good = number === chapter ? done.length : doneIn(number).length;
+    button.type = "button";
+    button.disabled = !total;
+    button.setAttribute("aria-pressed", number === chapter);
+    small.textContent = !total ? "volgt nog" : good === total ? "✓ klaar" : `${good} van ${total}`;
+    button.append(`Hoofdstuk ${number}`, small);
+    button.addEventListener("click", () => { if (number !== chapter) openChapter(number); });
+    return button;
+  }));
 }
 
 // Hoofdletters, accenten, extra spaties en een lidwoord vooraan tellen niet mee.
@@ -212,6 +339,7 @@ function ask() {
   $("bar").style.width = `${100 * done.length / WORDS.length}%`;
   $("track").setAttribute("aria-valuemax", WORDS.length);
   $("track").setAttribute("aria-valuenow", done.length);
+  renderChapters();
   renderDone();
   $("answer").value = "";
   if (queue.length) {
@@ -220,7 +348,7 @@ function ask() {
     $("button").textContent = "Controleer";
   } else {
     state = "done";
-    $("word").textContent = "Klaar!";
+    $("word").textContent = `Hoofdstuk ${chapter} klaar!`;
     $("button").textContent = "Opnieuw";
   }
   $("answer").hidden = state === "done";
@@ -265,7 +393,7 @@ function renderGame() {
   $("rank-text").textContent = next
     ? `${game.xp} punten in totaal, nog ${next[1] - game.xp} tot ${next[0]}`
     : `${game.xp} punten in totaal, de hoogste rang!`;
-  $("record").textContent = `Beste ronde: ${game.best} punten. Rondes afgemaakt: ${game.rounds}.`;
+  $("record").textContent = `Beste ronde van hoofdstuk ${chapter}: ${game.best} punten. Rondes afgemaakt: ${game.rounds}.`;
   $("medals").replaceChildren(...MEDALS.map(medal => {
     const item = document.createElement("li"), earned = game.medals.includes(medal.id);
     if (!earned) item.className = "locked";
@@ -359,7 +487,7 @@ function newRound() {
   start();
 }
 
-// Ronde en foutentelling wissen; rang, record en medailles blijven.
+// Ronde en foutentelling van dit hoofdstuk wissen; rang, record en medailles blijven.
 function reset() {
   errors = {};
   newRound();
@@ -416,7 +544,9 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.repeat) e
 $("reset").addEventListener("click", reset);
 window.addEventListener("hashchange", showPage);
 
-start();
+convertOldProgress();
+const filled = Object.keys(CHAPTERS).map(Number).filter(number => CHAPTERS[number].length);
+openChapter(filled.includes(read(CHAPTER_KEY)) ? read(CHAPTER_KEY) : filled[0]);
 showPage();
 </script>
 </body>
